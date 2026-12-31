@@ -1,3 +1,5 @@
+import math
+
 import anyio
 
 from .utils import check_strictly_positive
@@ -47,6 +49,8 @@ class RateLimitMeter(Meter):
     class State(MeterState):
         def __init__(self, max_per_second: float) -> None:
             self.period = 1 / max_per_second
+            if not math.isfinite(self.period):
+                raise ValueError("'max_per_second' must give a finite time interval")
             self.max_per_period = 1  # TODO: make configurable.
             self.next_start_time = 0.0
 
