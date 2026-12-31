@@ -166,6 +166,12 @@ class TestMaxAtOnce:
 
 @pytest.mark.anyio
 class TestMaxPerSecond:
+    @pytest.mark.parametrize("rate", [float("nan"), 1e-320])
+    async def test_rejects_non_finite_period(self, rate: float) -> None:
+        with anyio.fail_after(1):
+            with pytest.raises(ValueError, match="max_per_second"):
+                await aiometer.run_on_each(anyio.sleep, [0], max_per_second=rate)
+
     class Spy:
         def __init__(self, num_tasks: int) -> None:
             self.tasks = [self.task for _ in range(num_tasks)]
